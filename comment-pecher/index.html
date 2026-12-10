@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Comment Pêcher — Un jeu de pêche relaxant</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-top">
+      <div class="hud-panel" id="panel-money">
+        <span class="coin-icon"></span><span id="hud-money">0</span><span class="unit">€</span>
+      </div>
+      <div class="hud-panel" id="panel-level">
+        <div id="hud-level-label">Niv. 1</div>
+        <div class="xp-bar"><div id="xp-fill"></div></div>
+      </div>
+      <div class="hud-panel" id="panel-zone"><span id="hud-zone">Étang</span></div>
+      <div class="hud-panel" id="panel-bait">
+        <span class="bait-icon" id="hud-bait-icon"></span><span id="hud-bait-name">Ver</span><span id="hud-bait-count"></span>
+      </div>
+      <div id="hud-buttons">
+        <button class="hud-btn" id="btn-shop" title="Boutique">🛒</button>
+        <button class="hud-btn" id="btn-inventory" title="Inventaire">🎒</button>
+        <button class="hud-btn" id="btn-catalog" title="Catalogue">📖</button>
+        <button class="hud-btn" id="btn-settings" title="Paramètres">⚙️</button>
+        <button class="hud-btn" id="btn-menu" title="Menu">🏠</button>
+      </div>
+    </div>
+    <div id="hud-bottom">
+      <div id="hint-text">Maintenez pour charger le lancer, relâchez pour pêcher !</div>
+    </div>
+    <div id="depth-meter" class="hidden">
+      <div id="depth-track"><div id="depth-hook"></div></div>
+      <span>PROFONDEUR</span>
+    </div>
+    <div id="cast-bar" class="hidden">
+      <div id="cast-fill"></div>
+      <span>LANCER</span>
+    </div>
+    <div id="reel-ui" class="hidden">
+      <div class="reel-col">
+        <div class="reel-label">PROGRESSION</div>
+        <div class="progress-track"><div id="reel-progress"></div></div>
+      </div>
+      <div class="reel-col">
+        <div class="reel-label">TENSION</div>
+        <div class="tension-track"><div id="reel-tension"></div><div id="tension-danger"></div></div>
+      </div>
+      <div id="reel-fish-silhouette"></div>
+      <div id="reel-state"></div>
+    </div>
+    <div id="bite-alert" class="hidden">FERREZ ! <small>(Clic / Espace)</small></div>
+    <div id="toast-stack"></div>
+  </div>
+
+  <!-- Menu principal -->
+  <div id="main-menu">
+    <div class="menu-inner">
+      <h1 id="game-title">COMMENT<br>PÊCHER</h1>
+      <p class="tagline">Un après-midi tranquille au bord de l'eau…</p>
+      <div class="menu-fish deco-fish f1"></div>
+      <div class="menu-fish deco-fish f2"></div>
+      <div class="menu-fish deco-fish f3"></div>
+      <div id="menu-buttons">
+        <button class="menu-btn big" id="btn-play">JOUER</button>
+        <button class="menu-btn" id="btn-continue" style="display:none;">CONTINUER</button>
+        <button class="menu-btn small" id="btn-menu-settings">PARAMÈTRES</button>
+      </div>
+      <p id="menu-save-info"></p>
+    </div>
+  </div>
+
+  <!-- Modales -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal">
+      <div id="modal-head">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close">✕</button>
+      </div>
+      <div id="modal-tabs"></div>
+      <div id="modal-body"></div>
+      <div id="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Popup de capture -->
+  <div id="catch-popup" class="hidden">
+    <div id="catch-card">
+      <canvas id="catch-fish-canvas" width="420" height="200"></canvas>
+      <h3 id="catch-name"></h3>
+      <div id="catch-stats"></div>
+      <div id="catch-rarity"></div>
+      <button id="catch-ok">SUPER !</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/save.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/render.js"></script>
+<script src="js/minigame.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
