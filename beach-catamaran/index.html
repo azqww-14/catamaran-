@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06232d">
+  <title>Beach Catamaran Simulator — Hobie Cat 16</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <canvas id="gl" aria-label="Simulation 3D du catamaran"></canvas>
+  <div id="loading" role="status">Chargement du simulator…</div>
+  <div id="fatal" role="alert" hidden></div>
+
+  <section id="menu" aria-labelledby="game-title">
+    <div class="menu-wrap">
+      <header class="hero">
+        <p class="eyebrow">Simulation nautique · Hobie Cat 16</p>
+        <h1 id="game-title">Beach <em>Catamaran</em><br>Simulator</h1>
+        <p class="lead">Prends place sur le trampoline, règle le gréement et sens le vent apparent. Une première version jouable, avec une physique de navigation et un océan animé en GLSL.</p>
+      </header>
+
+      <div class="menu-grid">
+        <div class="panel boat-card">
+          <span class="panel-index">01 / BATEAU</span>
+          <h2>Hobie Cat 16</h2>
+          <p>Catamaran de plage biplace, grand-voile et foc, trapèzes et deux safrans.</p>
+          <div class="specs"><span>5,08 m</span><span>2 équipiers</span><span>Voile 30 m²</span></div>
+        </div>
+        <div class="panel">
+          <span class="panel-index">02 / ENVIRONNEMENT</span>
+          <label for="environment">Spot de navigation</label>
+          <select id="environment">
+            <option value="mediterranee">Méditerranée — eau turquoise</option>
+            <option value="bretagne">Bretagne — eau vert d’eau</option>
+            <option value="atlantique">Atlantique — houle atlantique</option>
+            <option value="corse">Corse — crique et rochers</option>
+            <option value="vendee">Vendée — baie sableuse</option>
+            <option value="landes">Landes — côte sableuse</option>
+          </select>
+          <label for="mode">Mode de jeu</label>
+          <select id="mode">
+            <option value="free">Navigation libre</option>
+            <option value="training">École de voile</option>
+            <option value="course">Parcours de bouées</option>
+            <option value="speed">Défi de vitesse</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel settings-panel">
+        <div class="setting">
+          <label for="wind">Vent true <output id="wind-value">14 kn</output></label>
+          <input id="wind" type="range" min="4" max="30" step="1" value="14">
+        </div>
+        <div class="setting">
+          <label for="wind-direction">Provenance du vent <output id="direction-value">310°</output></label>
+          <input id="wind-direction" type="range" min="0" max="350" step="10" value="310">
+        </div>
+        <div class="setting">
+          <label for="waves">Houle <output id="waves-value">0,8 m</output></label>
+          <input id="waves" type="range" min="0" max="20" step="1" value="8">
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="start" class="primary" type="button">Mettre à l’eau <span>→</span></button>
+        <button id="how-to" type="button">Commandes</button>
+      </div>
+      <div id="controls-help" class="controls-help" hidden>
+        <div><kbd>←</kbd><kbd>→</kbd><span>Barre</span></div>
+        <div><kbd>↑</kbd><kbd>↓</kbd><span>Border / choquer</span></div>
+        <div><kbd>Espace</kbd><span>Freiner</span></div>
+        <div><kbd>H</kbd><span>Contrebalancer l’équipage</span></div>
+        <div><kbd>Souris</kbd><span>Regarder autour de soi</span></div>
+        <div><kbd>C</kbd><span>Changer de caméra</span></div>
+        <div><kbd>Échap</kbd><span>Pause</span></div>
+      </div>
+      <p class="fine-print">Version 0.1 · modèle simplifié, non validé pour la navigation réelle. Connexion Internet nécessaire pour charger Three.js.</p>
+    </div>
+  </section>
+
+  <section id="hud" aria-label="Tableau de bord" hidden>
+    <div class="hud-top">
+      <div class="hud-chip"><span id="state">Navigation libre</span><small id="sail-state">Voiles border</small></div>
+      <div class="hud-actions">
+        <button id="camera-button" type="button" title="Changer de caméra (C)">Caméra · à bord</button>
+        <button id="sound-button" type="button" aria-pressed="true">Son · on</button>
+        <button id="pause-button" type="button">Pause</button>
+      </div>
+    </div>
+    <div id="objective" class="objective" hidden></div>
+    <div id="toast" role="status"></div>
+    <div class="hud-bottom">
+      <div class="speed-block"><strong id="speed">0,0</strong><span>nœuds</span></div>
+      <div class="instruments">
+        <div><strong id="heading">000°</strong><span>cap</span></div>
+        <div><strong id="true-wind">14 kn</strong><span>vent true</span></div>
+        <div><strong id="apparent-wind">0 kn</strong><span>vent apparent</span></div>
+        <div><strong id="heel">0°</strong><span>gîte</span></div>
+        <div><strong id="trim">50%</strong><span>réglage</span></div>
+      </div>
+      <div class="hud-hint">← → barre · ↑ ↓ voiles · H trapèze · C caméra</div>
+    </div>
+  </section>
+
+  <div id="touch-controls" hidden>
+    <div class="touch-left">
+      <button type="button" data-action="left" aria-label="Barre à bâbord">◀</button>
+      <button type="button" data-action="right" aria-label="Barre à tribord">▶</button>
+    </div>
+    <div class="touch-right">
+      <button type="button" data-action="trim-in" aria-label="Border les voiles">+</button>
+      <button type="button" data-action="brake" aria-label="Freiner">■</button>
+      <button type="button" data-action="trim-out" aria-label="Choquer les voiles">−</button>
+    </div>
+  </div>
+
+  <section id="pause" class="overlay" hidden aria-labelledby="pause-title">
+    <div class="dialog">
+      <p class="eyebrow">Simulation en pause</p>
+      <h2 id="pause-title">Prise au vent</h2>
+      <p id="pause-message">Reprends la barre quand tu es prêt.</p>
+      <button id="resume" class="primary" type="button">Reprendre</button>
+      <button id="restart" type="button">Recommencer</button>
+      <button id="back-to-menu" type="button">Retour au menu</button>
+    </div>
+  </section>
+
+  <script src="js/physics.js"></script>
+  <script src="js/ocean.js"></script>
+  <script src="js/boat.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
